@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BGEC113 ExamHub | HangOut Publications · UPSA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --earth-deep:#1a2e1a;--earth-mid:#3d6b2c;--earth-green:#5a8f3c;
+  --leaf:#7ab648;--moss:#8fbe57;--sand:#d4a96a;--gold:#f0c040;
+  --orange:#e8720c;--teal:#009688;--cream:#faf8f0;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--earth-deep);color:var(--cream);min-height:100vh;overflow-x:hidden;-webkit-user-select:none;user-select:none;}
+/* KENTE */
+.kente-top{position:fixed;top:0;left:0;right:0;height:8px;z-index:300;background:repeating-linear-gradient(90deg,#e8720c 0,#e8720c 16px,#f0c040 16px,#f0c040 32px,#5a8f3c 32px,#5a8f3c 48px,#1a2e1a 48px,#1a2e1a 64px,#c62828 64px,#c62828 80px,#009688 80px,#009688 96px,#f0c040 96px,#f0c040 112px,#e8720c 112px,#e8720c 128px);animation:km 3s linear infinite;}
+.kente-bottom{position:fixed;bottom:0;left:0;right:0;height:8px;z-index:300;background:repeating-linear-gradient(90deg,#009688 0,#009688 16px,#1a2e1a 16px,#1a2e1a 32px,#f0c040 32px,#f0c040 48px,#e8720c 48px,#e8720c 64px,#5a8f3c 64px,#5a8f3c 80px,#c62828 80px,#c62828 96px,#f0c040 96px,#f0c040 112px,#009688 112px,#009688 128px);animation:km 3s linear infinite reverse;}
+@keyframes km{to{background-position:128px 0;}}
+/* BG */
+#earthBg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(74,158,255,0.15) 0%,transparent 60%),radial-gradient(ellipse 120% 80% at 50% 100%,rgba(29,74,30,0.95) 0%,transparent 70%),linear-gradient(180deg,#0a1628 0%,#1a2e1a 40%,#2d4a1e 75%,#1a1a0e 100%);overflow:hidden;}
+.particle{position:absolute;border-radius:50%;pointer-events:none;animation:floatUp linear infinite;opacity:0;}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:0;}10%{opacity:0.5;}90%{opacity:0.2;}100%{transform:translateY(-120vh) scale(0.3);opacity:0;}}
+.leaf-deco{position:fixed;font-size:2rem;pointer-events:none;z-index:1;animation:sway 6s ease-in-out infinite;opacity:0.12;}
+@keyframes sway{0%,100%{transform:rotate(-10deg);}50%{transform:rotate(10deg) translateY(-20px);}}
+/* WATERMARK */
+#wm{position:fixed;inset:0;z-index:9998;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#wm span{font-size:clamp(12px,2vw,18px);color:rgba(144,238,144,0.05);font-weight:700;letter-spacing:2px;transform:rotate(-30deg);white-space:nowrap;text-align:center;line-height:2.5;font-family:'Cormorant Garamond',serif;}
+/* PASS GATE */
+#passGate{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at center,#0d2818,#060e06);display:flex;align-items:center;justify-content:center;}
+.pass-card{background:rgba(255,255,255,0.04);border:1px solid rgba(90,143,60,0.3);border-radius:20px;padding:2.5rem 2rem;text-align:center;max-width:400px;width:90%;backdrop-filter:blur(20px);box-shadow:0 0 80px rgba(90,143,60,0.2);}
+.globe-anim{font-size:4rem;margin-bottom:1rem;animation:sg 4s ease-in-out infinite;display:block;}
+@keyframes sg{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.pass-card h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--moss);margin-bottom:.3rem;}
+.pass-card>p{color:rgba(255,255,255,0.5);font-size:.85rem;margin-bottom:1.5rem;}
+.pass-input{width:100%;padding:12px 16px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(90,143,60,0.4);border-radius:10px;color:#fff;font-family:'Outfit',sans-serif;font-size:1rem;outline:none;margin-bottom:10px;transition:border-color .3s;}
+.pass-input:focus{border-color:var(--leaf);}
+.pass-input::placeholder{color:rgba(255,255,255,0.3);}
+.pass-err{color:#ff6b6b;font-size:.8rem;display:none;margin-top:4px;}
+/* BUTTONS */
+.btn{border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-earth{background:linear-gradient(135deg,var(--earth-mid),var(--leaf));color:#fff;padding:13px 28px;font-size:1rem;box-shadow:0 4px 20px rgba(90,143,60,0.4);width:100%;}
+.btn-earth:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(90,143,60,0.5);}
+.btn-sm{padding:10px 22px;font-size:.9rem;}
+.btn-sky{background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;}
+.btn-fire{background:linear-gradient(135deg,#c62828,#ef5350);color:#fff;}
+.btn-gold{background:linear-gradient(135deg,#f57f17,var(--gold));color:#1a1a0e;}
+.btn-teal{background:linear-gradient(135deg,#00695c,#009688);color:#fff;}
+.btn-ghost{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.15);}
+.btn-sm:hover{transform:translateY(-2px) scale(1.03);}
+/* APP */
+#app{position:relative;z-index:10;min-height:100vh;padding:20px 16px 48px;}
+.screen{display:none;animation:fadeIn .5s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+/* HUB */
+.hub-hero{text-align:center;padding:2.5rem 1rem 1.5rem;max-width:800px;margin:0 auto;}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:1rem;}
+.logo-svg-wrap svg{width:64px;height:64px;filter:drop-shadow(0 4px 16px rgba(0,150,136,0.5));}
+.brand{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;line-height:1;}
+.brand .h1{color:#4dd0c4;}.brand .h2{color:var(--orange);}
+.pub{font-size:.6rem;letter-spacing:5px;color:rgba(255,255,255,0.5);text-transform:uppercase;display:block;margin-top:2px;}
+.hub-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,5vw,2.8rem);font-weight:700;line-height:1.2;color:var(--cream);margin-bottom:.5rem;}
+.hub-hero h1 em{color:var(--moss);font-style:italic;}
+.hub-sub{color:rgba(255,255,255,0.6);font-size:.9rem;margin-bottom:.4rem;letter-spacing:1px;text-transform:uppercase;}
+.hub-proverb{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:var(--sand);opacity:.8;margin-bottom:2rem;}
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;max-width:800px;margin:0 auto 2rem;}
+.exam-card{position:relative;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(12px);cursor:pointer;transition:transform .3s,box-shadow .3s;}
+.exam-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.card-w1{background:linear-gradient(160deg,rgba(45,74,30,0.9),rgba(26,74,40,0.85));}
+.card-w2{background:linear-gradient(160deg,rgba(26,58,107,0.9),rgba(13,92,74,0.85));}
+.exam-card-body{padding:1.8rem 1.5rem;}
+.week-tag{display:inline-block;padding:4px 12px;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;}
+.card-w1 .week-tag{background:rgba(90,143,60,0.25);color:var(--moss);border:1px solid var(--leaf);}
+.card-w2 .week-tag{background:rgba(0,150,136,0.25);color:#4dd0c4;border:1px solid var(--teal);}
+.exam-card h3{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--cream);margin-bottom:.5rem;line-height:1.3;}
+.exam-card p{font-size:.85rem;color:rgba(255,255,255,0.55);margin-bottom:1.2rem;line-height:1.6;}
+.card-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem;}
+.meta-chip{padding:4px 10px;background:rgba(255,255,255,0.06);border-radius:20px;font-size:.75rem;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.1);}
+.card-icon{font-size:3rem;margin-bottom:.8rem;display:block;}
+.att-disp{font-size:.75rem;color:rgba(255,255,255,0.4);text-align:center;margin-top:8px;}
+/* REG */
+.reg-wrap{max-width:560px;margin:0 auto;background:rgba(255,255,255,0.04);border:1px solid rgba(90,143,60,0.2);border-radius:20px;padding:2rem;backdrop-filter:blur(16px);}
+.reg-header{text-align:center;margin-bottom:1.5rem;}
+.reg-header h2{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--cream);margin-bottom:.3rem;}
+.reg-header p{color:rgba(255,255,255,0.5);font-size:.85rem;}
+.form-group{margin-bottom:1.1rem;}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--moss);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+.form-input{width:100%;padding:12px 14px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;font-family:'Outfit',sans-serif;font-size:.95rem;outline:none;transition:border-color .3s;}
+.form-input:focus{border-color:var(--leaf);}
+.form-input::placeholder{color:rgba(255,255,255,0.25);}
+.form-input option{background:#1a2e1a;color:#fff;}
+/* TOKEN BOX */
+.token-reveal{background:linear-gradient(135deg,rgba(0,150,136,0.15),rgba(90,143,60,0.1));border:1.5px solid rgba(77,208,196,0.5);border-radius:14px;padding:1rem 1.2rem;text-align:center;margin:1rem 0;animation:tpulse 2s ease-in-out infinite;}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(0,150,136,0.3);}50%{box-shadow:0 0 0 8px rgba(0,150,136,0);}}
+.token-label{font-size:.7rem;color:rgba(255,255,255,0.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.token-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+.token-val{font-family:monospace;font-size:1.4rem;font-weight:700;color:#4dd0c4;letter-spacing:4px;-webkit-user-select:text!important;user-select:text!important;cursor:text;}
+.copy-btn{background:rgba(77,208,196,0.15);border:1.5px solid rgba(77,208,196,0.5);color:#4dd0c4;border-radius:8px;padding:7px 14px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;white-space:nowrap;-webkit-user-select:none;user-select:none;}
+.copy-btn:hover{background:rgba(77,208,196,0.3);}
+.copy-btn.copied{background:rgba(90,143,60,0.35);border-color:var(--leaf);color:var(--leaf);}
+.token-note{font-size:.7rem;color:rgba(255,255,255,0.3);margin-top:6px;}
+/* EXAM */
+.exam-wrap{max-width:700px;margin:0 auto;}
+.exam-topbar{background:rgba(26,46,26,0.85);border:1px solid rgba(90,143,60,0.2);border-radius:14px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;backdrop-filter:blur(12px);flex-wrap:wrap;gap:8px;}
+.topbar-item{text-align:center;}
+.ti-label{font-size:.6rem;color:rgba(255,255,255,0.4);letter-spacing:1.5px;text-transform:uppercase;}
+.ti-val{font-size:1.1rem;font-weight:700;color:var(--cream);}
+.ti-val.danger{color:#ff5252;animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+.student-badge{background:rgba(0,0,0,0.3);border-radius:8px;padding:6px 12px;font-size:.75rem;color:rgba(255,255,255,0.45);margin-bottom:10px;text-align:center;}
+.prog-track{height:6px;background:rgba(255,255,255,0.08);border-radius:3px;margin-bottom:16px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--earth-green),var(--moss),var(--leaf));border-radius:3px;transition:width .4s ease;box-shadow:0 0 8px rgba(122,182,72,0.5);}
+.q-card{background:rgba(255,255,255,0.97);border-radius:18px;padding:2rem;color:#1a2e1a;margin-bottom:14px;box-shadow:0 8px 40px rgba(0,0,0,0.4);}
+.q-number{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--earth-green);margin-bottom:8px;}
+.q-text{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;color:#1a2e1a;line-height:1.55;margin-bottom:1.4rem;}
+.options-list{display:flex;flex-direction:column;gap:10px;}
+.opt-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid #e8ede8;border-radius:10px;cursor:pointer;transition:all .2s;font-size:.95rem;color:#2d4a1e;background:#f9fcf7;}
+.opt-item:hover{border-color:var(--leaf);background:#eef7e6;}
+.opt-item.selected{border-color:var(--earth-green);background:#dff0cc;color:var(--earth-deep);}
+.opt-letter{width:28px;height:28px;border-radius:50%;background:#e8ede8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;transition:all .2s;}
+.opt-item.selected .opt-letter{background:var(--earth-green);color:#fff;}
+.exam-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.warn-text{font-size:.82rem;color:rgba(255,255,255,0.4);}
+.warn-text.err{color:#ff6b6b;}
+/* SECURITY */
+#strobeOverlay{display:none;position:fixed;inset:0;z-index:999990;pointer-events:none;}
+#violBanner{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#c62828;color:#fff;padding:10px 24px;border-radius:50px;font-weight:700;font-size:.85rem;z-index:999991;box-shadow:0 4px 20px rgba(198,40,40,0.6);text-align:center;max-width:92%;}
+#inactOverlay{display:none;position:fixed;inset:0;z-index:99996;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;}
+#inactOverlay.show{display:flex;}
+.inact-card{background:rgba(255,255,255,0.05);border:1px solid rgba(90,143,60,0.3);border-radius:20px;padding:2.5rem;text-align:center;max-width:340px;width:90%;backdrop-filter:blur(20px);}
+.inact-countdown{font-size:4rem;font-weight:700;color:var(--orange);font-family:'Cormorant Garamond',serif;line-height:1;margin:.5rem 0;}
+/* MID POPUP */
+#midPopup{display:none;position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;}
+#midPopup.show{display:flex;}
+.mid-card{max-width:460px;width:92%;border-radius:24px;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,0.7);}
+.mid-top{padding:2rem 2rem 1rem;background:linear-gradient(135deg,#1a4a1a,#2d6b2d);text-align:center;}
+.mid-top h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:#fff;margin-bottom:.3rem;}
+.mid-body{background:#fff;padding:1.5rem 2rem 2rem;text-align:center;color:#1a2e1a;}
+.akan-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--earth-mid);margin-bottom:.5rem;line-height:1.5;}
+.mid-body p{font-size:.9rem;line-height:1.7;color:#3d4a3d;margin-bottom:1rem;}
+/* RESULTS */
+.result-wrap{max-width:720px;margin:0 auto;}
+.result-hero{text-align:center;background:rgba(255,255,255,0.04);border:1px solid rgba(90,143,60,0.2);border-radius:20px;padding:2rem;margin-bottom:16px;backdrop-filter:blur(12px);}
+.score-orb{width:130px;height:130px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem;font-weight:700;box-shadow:0 0 40px rgba(122,182,72,0.3);}
+.grade-pill{display:inline-block;padding:8px 30px;border-radius:50px;font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;margin:.5rem 0;}
+.gA{background:#e8f5e9;color:#1b5e20;border:2px solid #2e7d32;}.gB{background:#e3f2fd;color:#0d47a1;border:2px solid #1565c0;}.gC{background:#fff8e1;color:#e65100;border:2px solid #f57f17;}.gD{background:#fce4ec;color:#880e4f;border:2px solid #c2185b;}.gF{background:#f3e5f5;color:#4a148c;border:2px solid #7b1fa2;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.rg-item{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;}
+.rg-label{font-size:.7rem;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;}
+.rg-val{font-size:.95rem;font-weight:600;color:var(--cream);margin-top:2px;}
+.motiv-box{background:linear-gradient(135deg,rgba(26,74,26,0.6),rgba(0,100,80,0.4));border:1px solid rgba(90,143,60,0.3);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:16px;font-style:italic;color:rgba(255,255,255,0.85);font-size:.9rem;line-height:1.8;backdrop-filter:blur(8px);}
+.motiv-box .credit{font-style:normal;font-weight:700;color:var(--moss);margin-top:10px;font-size:.8rem;}
+.breakdown-section{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:1.5rem;backdrop-filter:blur(8px);margin-bottom:16px;}
+.breakdown-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--cream);margin-bottom:1rem;}
+.bd-item{padding:10px 14px;border-radius:10px;margin-bottom:8px;border-left:4px solid;font-size:.85rem;}
+.bd-item.ok{background:rgba(46,125,50,0.15);border-color:#4caf50;color:rgba(255,255,255,0.8);}
+.bd-item.bad{background:rgba(198,40,40,0.15);border-color:#ef5350;color:rgba(255,255,255,0.8);}
+.bd-item .bd-q{font-weight:600;margin-bottom:3px;}
+.bd-item .bd-ans{font-size:.8rem;color:rgba(255,255,255,0.55);}
+.action-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.action-btns .btn{flex:1;padding:13px;font-size:.9rem;}
+/* LOCKED */
+.locked-wrap{max-width:480px;margin:4rem auto;text-align:center;background:rgba(255,255,255,0.04);border:1px solid rgba(198,40,40,0.3);border-radius:20px;padding:3rem 2rem;backdrop-filter:blur(16px);}
+.locked-wrap h2{font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--cream);margin-bottom:.8rem;}
+.locked-wrap p{color:rgba(255,255,255,0.55);line-height:1.8;margin-bottom:1rem;}
+/* FOOTER */
+.hub-footer{text-align:center;padding:24px 16px 40px;color:rgba(255,255,255,0.25);font-size:.78rem;max-width:600px;margin:0 auto;}
+.hub-footer strong{color:rgba(255,255,255,0.4);}
+@media print{body *{visibility:hidden;}#printArea,#printArea *{visibility:visible;}#printArea{position:absolute;left:0;top:0;width:100%;padding:20px;background:#fff;color:#000;}}
+@media(max-width:600px){.result-grid{grid-template-columns:1fr;}.q-card{padding:1.2rem;}.reg-wrap{padding:1.4rem;}.ti-val{font-size:.95rem;}}
+</style>
+</head>
+<body>
+<div class="kente-top"></div>
+<div class="kente-bottom"></div>
+<div id="earthBg"></div>
+<div class="leaf-deco" style="top:15%;left:3%;animation-delay:0s;">🌿</div>
+<div class="leaf-deco" style="top:42%;right:2%;animation-delay:1.5s;">🍃</div>
+<div class="leaf-deco" style="top:72%;left:2%;animation-delay:3s;">🌱</div>
+<div class="leaf-deco" style="top:28%;right:4%;animation-delay:2s;font-size:1.4rem;">🌍</div>
+<div id="wm"><span id="wmText">HangOut Publications · UPSA · BGEC113</span></div>
+
+<!-- PASSWORD GATE -->
+<div id="passGate">
+  <div class="pass-card">
+    <span class="globe-anim">🌍</span>
+    <h2>HangOut Publications</h2>
+    <p>BGEC113 Examination Hub · Enter access password</p>
+    <input class="pass-input" type="password" id="passIn" placeholder="Enter password...">
+    <button class="btn btn-earth" onclick="verifyPass()" style="margin-top:8px;">Unlock Hub 🔓</button>
+    <p class="pass-err" id="passErr">❌ Incorrect password. Try again.</p>
+  </div>
+</div>
+
+<!-- SECURITY OVERLAYS -->
+<div id="strobeOverlay"></div>
+<div id="violBanner">⚠️ SECURITY VIOLATION DETECTED</div>
+<div id="inactOverlay">
+  <div class="inact-card">
+    <div style="font-size:2.5rem;margin-bottom:.5rem;">⏳</div>
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#fff;margin-bottom:.4rem;">Still with us?</h3>
+    <p style="color:rgba(255,255,255,0.6);font-size:.85rem;">Exam auto-submits in:</p>
+    <div class="inact-countdown" id="inactNum">30</div>
+    <p style="color:rgba(255,255,255,0.5);font-size:.8rem;margin-top:8px;">Move your mouse or tap to continue</p>
+  </div>
+</div>
+
+<!-- MID POPUP -->
+<div id="midPopup">
+  <div class="mid-card">
+    <div class="mid-top">
+      <span style="font-size:4rem;display:block;margin-bottom:.5rem;">🌍</span>
+      <h2>Halfway There, Champion!</h2>
+      <p style="color:rgba(255,255,255,0.7);font-size:.85rem;">A message from Mother Earth 🌿</p>
+    </div>
+    <div class="mid-body">
+      <p class="akan-text">"Nyansa na ɛhia, na ɛnyɛ ahooden"</p>
+      <p style="color:#888;font-size:.8rem;margin-bottom:1rem;"><em>— It is wisdom that is needed, not just strength — Akan Proverb</em></p>
+      <p>You are <strong>25 questions in!</strong> 💪 Take a breath, stay focused. Trust your preparation and answer with confidence!</p>
+      <p style="font-size:.82rem;color:#888;margin-bottom:1.2rem;">🇬🇭 UPSA students are built for excellence. Ayekoo — keep going!</p>
+      <button class="btn btn-earth" onclick="closeMid()" style="font-size:.95rem;">Ayekoo! Continue 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- HUB -->
+<div class="screen active" id="sHub">
+  <div class="hub-hero">
+    <div class="logo-row">
+      <div class="logo-svg-wrap">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="#009688"/>
+          <ellipse cx="32" cy="32" rx="12" ry="30" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          <line x1="2" y1="32" x2="62" y2="32" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          <ellipse cx="32" cy="32" rx="30" ry="12" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
+          <path d="M20 22 Q26 18 32 22 Q38 26 44 22" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="32,6 20,14 32,20 44,14" fill="#1a2e1a"/>
+          <rect x="20" y="12" width="24" height="6" rx="3" fill="#1a2e1a"/>
+          <line x1="44" y1="14" x2="44" y2="23" stroke="#1a2e1a" stroke-width="2.5"/>
+          <circle cx="44" cy="25" r="2.5" fill="#f0c040"/>
+          <circle cx="44" cy="46" r="11" fill="#e8720c"/>
+          <polyline points="38,46 42,50 51,40" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand"><span class="h1">Hang</span><span class="h2">Out</span></div>
+        <span class="pub">P u b l i c a t i o n s</span>
+      </div>
+    </div>
+    <p class="hub-sub">BGEC113 · Introduction to Environmental Management</p>
+    <h1>The <em>Earth &amp; Environment</em><br>Examination Hub</h1>
+    <p class="hub-proverb">"Asaase ye na" — The Earth is precious &nbsp;·&nbsp; <span style="color:rgba(255,255,255,0.4);">Akan Proverb</span></p>
+    <p style="color:rgba(255,255,255,0.4);font-size:.85rem;margin-bottom:2rem;">University of Professional Studies, Accra (UPSA) · 2025/2026 · Degree Programme</p>
+  </div>
+  <div class="exam-grid">
+    <div class="exam-card card-w1" onclick="selectExam(1)">
+      <div class="exam-card-body">
+        <span class="card-icon">🌿</span>
+        <div class="week-tag">Week 1 Exam</div>
+        <h3>Overview of the Environment &amp; EM (I)</h3>
+        <p>Definitions of environment (Buchanan, Cunningham, Black's Law), biophysical/built/socio-cultural components, natural environment, natural resources, biotic/abiotic, renewable/non-renewable.</p>
+        <div class="card-meta">
+          <span class="meta-chip">📝 50 Questions</span>
+          <span class="meta-chip">⏱ 50 Minutes</span>
+          <span class="meta-chip">🔒 3 Attempts</span>
+        </div>
+        <button class="btn btn-earth btn-sm" style="width:100%;">Start Week 1 Exam 🌱</button>
+        <p class="att-disp" id="att1disp"></p>
+      </div>
+    </div>
+    <div class="exam-card card-w2" onclick="selectExam(2)">
+      <div class="exam-card-body">
+        <span class="card-icon">🌍</span>
+        <div class="week-tag">Week 2 Exam</div>
+        <h3>Overview of the Environment &amp; EM (II)</h3>
+        <p>Ecosystems (MEA 2005), biotic &amp; abiotic factors, producers/consumers/decomposers, food chains, ecosystem types (terrestrial &amp; aquatic), ecosystem services, environment as an asset.</p>
+        <div class="card-meta">
+          <span class="meta-chip">📝 50 Questions</span>
+          <span class="meta-chip">⏱ 50 Minutes</span>
+          <span class="meta-chip">🔒 3 Attempts</span>
+        </div>
+        <button class="btn btn-teal btn-sm" style="width:100%;">Start Week 2 Exam 🌊</button>
+        <p class="att-disp" id="att2disp"></p>
+      </div>
+    </div>
+  </div>
+  <div class="hub-footer">
+    <strong>HangOut Publications · UPSA</strong><br>
+    📞 +233531548864 · ✉️ cudjoemensah5@gmail.com<br><br>
+    <em>"The environment is not a gift from our parents — it is a loan from our children"</em>
+  </div>
+</div>
+
+<!-- REGISTRATION -->
+<div class="screen" id="sReg">
+  <div style="max-width:560px;margin:0 auto;padding-top:1rem;">
+    <button class="btn btn-ghost btn-sm" onclick="goHub()" style="margin-bottom:1rem;">← Back to Hub</button>
+  </div>
+  <div class="reg-wrap">
+    <div class="reg-header">
+      <div style="font-size:2.5rem;margin-bottom:.5rem;" id="regIcon">🌿</div>
+      <h2 id="regTitle">Week 1 Examination</h2>
+      <p id="regSub">50 Questions · Fill in your details to generate your secure token</p>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input class="form-input" type="text" id="fName" placeholder="e.g. Abena Mensah Osei" oninput="genToken()">
+    </div>
+    <div class="form-group">
+      <label>Student ID</label>
+      <input class="form-input" type="text" id="fID" placeholder="e.g. UPS/BA/2024/001" oninput="genToken()">
+    </div>
+    <div class="form-group">
+      <label>Programme</label>
+      <select class="form-input" id="fProg" onchange="genToken()">
+        <option value="">— Select Your Programme —</option>
+        <optgroup label="Business">
+          <option>BSc Accounting</option><option>BSc Banking &amp; Finance</option>
+          <option>BSc Business Administration</option><option>BSc Human Resource Management</option>
+          <option>BSc Marketing</option><option>BSc Procurement &amp; Supply Chain Management</option>
+          <option>BSc Entrepreneurship &amp; Small Business Management</option>
+          <option>BSc Management Information Systems</option><option>BSc Real Estate Management</option>
+          <option>BSc Actuarial Science</option><option>BSc Commerce</option>
+        </optgroup>
+        <optgroup label="Law &amp; Governance">
+          <option>LLB Law</option><option>BSc Public Administration</option>
+          <option>BSc Governance &amp; Leadership</option>
+        </optgroup>
+        <optgroup label="Technology">
+          <option>BSc Information Technology</option><option>BSc Computer Science</option>
+          <option>BSc Logistics &amp; Supply Chain Technology</option>
+        </optgroup>
+        <optgroup label="Social Sciences">
+          <option>BA Communication Studies</option><option>BSc Economics</option>
+          <option>BSc Development Studies</option>
+        </optgroup>
+        <optgroup label="Diploma">
+          <option>Diploma in Business Administration</option><option>Diploma in Accounting</option>
+          <option>Diploma in Human Resource Management</option><option>Diploma in Marketing</option>
+          <option>Diploma in Secretaryship &amp; Management Studies</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="token-reveal" id="tokenReveal" style="display:none;">
+      <div class="token-label">🔑 Your Unique Exam Access Token</div>
+      <div class="token-row">
+        <span class="token-val" id="tokenVal">—</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyToken()">📋 Copy</button>
+      </div>
+      <div class="token-note">Tap the Copy button or select the token text to copy manually</div>
+    </div>
+    <div style="color:rgba(255,160,0,0.9);font-size:.82rem;margin-bottom:10px;" id="attWarn"></div>
+    <button class="btn btn-earth" onclick="launchExam()">🌍 Launch Examination</button>
+  </div>
+</div>
+
+<!-- EXAM -->
+<div class="screen" id="sExam">
+  <div class="exam-wrap">
+    <div class="exam-topbar">
+      <div class="topbar-item">
+        <div class="ti-label">Time Left</div>
+        <div class="ti-val" id="timerEl">50:00</div>
+      </div>
+      <div class="topbar-item">
+        <div class="ti-label">Question</div>
+        <div class="ti-val" id="qProg">1/50</div>
+      </div>
+      <div class="topbar-item">
+        <div class="ti-label">Violations</div>
+        <div class="ti-val" id="violEl">0/3</div>
+      </div>
+      <div class="topbar-item">
+        <div class="ti-label">Exam</div>
+        <div class="ti-val" style="font-size:.78rem;" id="examLbl">Week 1</div>
+      </div>
+    </div>
+    <div class="student-badge" id="sBadge"></div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:2%;"></div></div>
+    <div class="q-card">
+      <div class="q-number" id="qNumEl">QUESTION 1 OF 50</div>
+      <div class="q-text" id="qTextEl"></div>
+      <div class="options-list" id="optsEl"></div>
+    </div>
+    <div class="exam-nav">
+      <div class="warn-text" id="navWarn"></div>
+      <button class="btn btn-earth btn-sm" id="nxtBtn" onclick="nextQ()" style="min-width:140px;">Next ➜</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="sResult">
+  <div class="result-wrap">
+    <div id="printArea">
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;">
+        <svg width="48" height="48" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#009688"/><ellipse cx="32" cy="32" rx="12" ry="30" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><line x1="2" y1="32" x2="62" y2="32" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><circle cx="44" cy="46" r="11" fill="#e8720c"/><polyline points="38,46 42,50 51,40" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;"><span style="color:#4dd0c4;">Hang</span><span style="color:#e8720c;">Out</span></div>
+          <div style="font-size:.55rem;letter-spacing:4px;color:rgba(255,255,255,0.4);">PUBLICATIONS</div>
+        </div>
+      </div>
+      <div style="text-align:center;color:rgba(255,255,255,0.4);font-size:.75rem;margin-bottom:1rem;letter-spacing:1px;text-transform:uppercase;" id="resultLbl">BGEC113 · Week 1 Results</div>
+      <div class="result-hero">
+        <div class="score-orb" id="scoreOrb">
+          <div style="font-size:2rem;font-weight:700;" id="scoreNum"></div>
+          <div style="font-size:.65rem;letter-spacing:2px;opacity:.7;">SCORE</div>
+        </div>
+        <div class="grade-pill" id="gradePill"></div>
+        <div style="color:rgba(255,255,255,0.5);font-size:.85rem;margin-top:4px;" id="pctEl"></div>
+      </div>
+      <div class="result-grid" id="resultGrid"></div>
+      <div class="motiv-box" id="motivBox"></div>
+      <div class="breakdown-section">
+        <div class="breakdown-title">📋 Answer Breakdown</div>
+        <div id="bdArea"></div>
+      </div>
+    </div>
+    <div class="action-btns">
+      <button class="btn btn-sky btn-sm" onclick="window.print()">🖨️ Print</button>
+      <button class="btn btn-fire btn-sm" onclick="doEmail()">📧 Email Lecturer</button>
+      <button class="btn btn-gold btn-sm" onclick="goHub()" style="color:#1a1a0e;">🏠 Hub</button>
+    </div>
+    <div class="hub-footer" style="margin-top:0;">© 2025/2026 HangOut Publications · UPSA · cudjoemensah5@gmail.com</div>
+  </div>
+</div>
+
+<!-- LOCKED -->
+<div class="screen" id="sLocked">
+  <div class="locked-wrap">
+    <div style="font-size:5rem;margin-bottom:1rem;">🔒</div>
+    <h2>Access Locked</h2>
+    <p id="lockedMsg">You have used all 3 attempts for this examination.</p>
+    <p>For assistance:<br><strong>📞 +233531548864</strong><br><strong>✉️ cudjoemensah5@gmail.com</strong></p>
+    <div style="margin-top:1.5rem;padding:1rem;background:rgba(240,192,64,0.1);border-radius:10px;border:1px solid rgba(240,192,64,0.2);">
+      <em style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--sand);">"Asaase ye na" — The Earth is precious.<br>So is every opportunity to learn.</em>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="goHub()" style="color:#1a1a0e;margin-top:1.5rem;width:100%;">← Return to Hub</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ================================================================
+   WEEK 1 BANK — 50 Questions
+   Overview of the Environment & Environmental Management (I)
+================================================================ */
+const W1=[
+{q:"Environmental Management (EM) is described as difficult to define primarily because:",opts:["It is a new subject with no history","It takes its roots from different disciplines, each with its own definition","It only applies to developing nations","It was recently created by UPSA academics"],ans:1},
+{q:"According to Buchanan (1983), the environment is:",opts:["Only the physical landscape of a country","A surrounding, especially the conditions that play a part in determining the growth and development of living organisms","Only natural ecosystems like forests and rivers","The economic systems created by mankind"],ans:1},
+{q:"Buchanan (1983) states that conditions in the environment could be:",opts:["Only biological and chemical","Natural, man-made, physical and non-physical","Only tangible and measurable","Only climatic and geological"],ans:1},
+{q:"Cunningham & Saigo (1997) define the environment as:",opts:["Only the physical surroundings of humans","The circumstances or conditions that surround an organism or group of organisms, and the complex of social and cultural conditions that affects an individual or community","Only biological factors like plants and animals","Man-made structures like buildings and roads"],ans:1},
+{q:"Black's Law Dictionary (6th Ed., 1998) defines the environment as the totality of:",opts:["Natural landscapes and biodiversity","Physical, economic, cultural, aesthetic and social circumstances and factors which surround and affect the desirability and quality of people's lives","Water and mineral resources only","Laws and regulations governing land use"],ans:1},
+{q:"The term 'surrounding' in Buchanan's definition connotes:",opts:["Everything inside the organism","Outside of the organism","Only the physical world","Only the chemical world"],ans:1},
+{q:"The concept of Environmental Management draws from different disciplines. This means EM is best described as:",opts:["A narrow science with one definition","An interdisciplinary field rooted in multiple disciplines","A purely biological science","A field restricted to geography"],ans:1},
+{q:"In summary, the environment encompasses which three broad categories?",opts:["Air, water, and land only","The natural world (biotic and abiotic), the built world of technology/cities/machines, and human/social/cultural/economic systems","Only man-made systems and infrastructure","Only economic and political institutions"],ans:1},
+{q:"The 'Biophysical' component of the environment includes two sub-components which are:",opts:["Tangible and intangible","Biotic (biological) and Physical (abiotic)","Renewable and non-renewable","Cultural and economic"],ans:1},
+{q:"The Biological (Biotic) component of the natural world includes:",opts:["Landforms, water bodies, climate, soils, rocks, and minerals","Plants, animals, microorganisms, and man which constitute the biosphere","Buildings, machines and cities","Underground water and rock formations"],ans:1},
+{q:"The Physical (Abiotic) component of the natural world includes:",opts:["Plants, animals, microorganisms, and man","Landforms, water bodies, climate, soils, rocks, and minerals","Technology, buildings, machines, and cities","Economic and political systems"],ans:1},
+{q:"The 'Built Environment' refers to:",opts:["Rainforests and national parks","Human-made surroundings that provide the setting for human activity, including technology, buildings, machines, cities, and their supporting infrastructure","Underground water systems","Abiotic factors in a natural ecosystem"],ans:1},
+{q:"Which of the following best describes the Built Environment?",opts:["Natural systems that occur within their own boundaries","The human-made space in which people live, work, and recreate on a day-to-day basis","Only the atmosphere and hydrosphere","The layer of gases surrounding the Earth"],ans:1},
+{q:"The 'Socio-Cultural Environment' in the context of environmental components consists of:",opts:["Landforms, water bodies, and climate","Biological organisms in their natural habitat","Economic, social and political systems which are essentially man-made","The atmosphere and hydrosphere"],ans:2},
+{q:"The natural environment is defined as:",opts:["Only living things occurring on Earth","All living and non-living things occurring naturally on Earth and other places thereof","Only man-made structures","Cultural and social systems of a society"],ans:1},
+{q:"Natural systems that occur within their own boundaries include:",opts:["Air, water, climate, energy, and radiation","Vegetation, microorganisms, soil, and rocks","Buildings and cities","Cultural institutions"],ans:1},
+{q:"Natural systems that lack clear-cut boundaries include:",opts:["Vegetation, microorganisms, soil, and rocks","Buildings and cities","Air, water, climate, energy, and radiation","Cultural traditions"],ans:2},
+{q:"The Earth (biosphere) is made up of how many main components?",opts:["Two","Three","Four","Five"],ans:1},
+{q:"The Hydrosphere covers approximately what percentage of the Earth's surface?",opts:["29%","50%","71%","18%"],ans:2},
+{q:"The Hydrosphere includes which of the following?",opts:["All rocks and soil on Earth","All oceans, seas, lakes, rivers, etc.","The envelope of gases around Earth","Landforms and minerals"],ans:1},
+{q:"The Lithosphere (rocks and soil) constitutes approximately what percentage of the Earth's surface?",opts:["71%","50%","18%","29%"],ans:3},
+{q:"The Atmosphere is best described as:",opts:["The layer of water covering the Earth","An envelope of gases that covers the hydrosphere and the lithosphere, forming 100% envelope around the Earth","The rocky surface beneath the soil","The zone where all living organisms exist"],ans:1},
+{q:"Our very survival on planet Earth ultimately depends on:",opts:["Economic growth and technological advancement only","The proper management of our environment","Military strength of nations","Political stability alone"],ans:1},
+{q:"A 'resource' in general terms is defined as:",opts:["Only mineral deposits found underground","Anything that is useful to man, can be transformed into a useful product, or can be used to produce a useful thing","Only renewable energy sources","Biological organisms in a food chain"],ans:1},
+{q:"A 'natural resource' is specifically defined as:",opts:["A man-made material used in production","The resource that is obtained from nature","Only renewable biological materials","Financial assets derived from the environment"],ans:1},
+{q:"Natural resources form the very basis of:",opts:["Industrial production only","The entire life on earth","Government revenue collection only","Technological innovation alone"],ans:1},
+{q:"A biotic resource is one that is:",opts:["Formed without any biological activity","Directly or indirectly derived from the photosynthetic activity of green plants","Found deep underground only","Made by humans for agricultural use"],ans:1},
+{q:"Which of the following is correctly listed as an example of a biotic resource?",opts:["Minerals and fresh water","Rocks and sand","Food, fruits, wood, fibre, milk products, fish, meat, leather, timber","Coal and natural gas"],ans:2},
+{q:"An abiotic resource is one that is:",opts:["Derived from photosynthesis of green plants","Formed not as a result of any biological activity — examples include minerals, fresh water, and rocks","Only found in aquatic environments","Produced by decomposers in the soil"],ans:1},
+{q:"Which of the following is correctly listed as an example of an abiotic resource?",opts:["Timber, fish, and meat","Food crops and biomass","Minerals, fresh water, and rocks","Wood and leather"],ans:2},
+{q:"Renewable resources are those that:",opts:["Can never be replaced once used","Can be regenerated — developed directly or indirectly by recent photosynthetic or biological activity","Take millions of years to form","Are found only in tropical regions"],ans:1},
+{q:"Which of the following is an example of a renewable resource?",opts:["Coal and oil","Mineral deposits","Food crops, fresh water, solar energy, biomass such as trees and grass","Natural gas and fossil fuels"],ans:2},
+{q:"Non-renewable resources are described as finite because:",opts:["They can be regenerated within a human lifetime","Their formation requires millions of years and they cannot be regenerated once exhausted","They are only biological in nature","They are found only in aquatic ecosystems"],ans:1},
+{q:"Examples of non-renewable resources include:",opts:["Food, fresh water, solar energy","Timber, biodiversity, arable land","Mineral deposits, fossil fuels such as coal, oil, and natural gas","Fish, meat, and leather"],ans:2},
+{q:"Resources important to mankind today can be grouped into which five categories?",opts:["Biotic and abiotic only","Food, Water, Energy, Mineral, and Forest & Wildlife resources","Renewable and non-renewable only","Land, water, and air resources"],ans:1},
+{q:"Which category of resources includes fish, crops, and livestock?",opts:["Water resources","Energy resources","Mineral resources","Food resources"],ans:3},
+{q:"Which category of resources includes rivers, lakes, and groundwater?",opts:["Food resources","Water resources","Energy resources","Forest and Wildlife resources"],ans:1},
+{q:"Which category of resources includes coal, oil, natural gas, and solar energy?",opts:["Food resources","Water resources","Energy resources","Mineral resources"],ans:2},
+{q:"Which category of resources includes gold, iron ore, bauxite, and diamonds?",opts:["Energy resources","Forest and Wildlife resources","Food resources","Mineral resources"],ans:3},
+{q:"Which category of resources includes timber, wildlife, and biodiversity?",opts:["Mineral resources","Energy resources","Forest and Wildlife resources","Water resources"],ans:2},
+{q:"The built environment includes all of the following EXCEPT:",opts:["Technology and machines","Buildings and cities","Water supply and energy networks","Rainforests and natural water bodies"],ans:3},
+{q:"Which statement correctly distinguishes biotic from abiotic resources?",opts:["Both biotic and abiotic resources come from photosynthesis","Biotic resources come from biological activity; abiotic resources do not","Abiotic resources come from plants; biotic resources come from minerals","There is no meaningful difference between the two"],ans:1},
+{q:"Which correctly pairs a resource type with its description?",opts:["Abiotic — derived from photosynthesis","Biotic — formed without biological activity","Renewable — can be regenerated through biological/photosynthetic activity","Non-renewable — can be replaced within a human lifetime"],ans:2},
+{q:"Timber, biodiversity, and arable land are examples of which type of resource?",opts:["Non-renewable resources","Abiotic resources","Renewable resources","Cultural resources"],ans:2},
+{q:"The Atmosphere serves what function in relation to the Earth?",opts:["It stores all liquid water","It acts as an envelope of gases covering the hydrosphere and lithosphere — 100% around the Earth","It forms the rocky crust of the Earth","It is the zone exclusively for plant life"],ans:1},
+{q:"The environment is said to affect us as:",opts:["Only individuals","Only communities","Only nations","Individuals, communities, and nations — and in turn is affected by what we do"],ans:3},
+{q:"According to the course, what is the significance of natural resources to the planet?",opts:["They are optional extras for economic growth","They form the very basis of the entire life on earth","They only matter for developing countries","They are only relevant to agriculture"],ans:1},
+{q:"A student describes the environment as 'everything around us that affects our lives — both natural and man-made.' Which scholar's definition is closest to this?",opts:["Buchanan (1983) only","Cunningham & Saigo (1997) — circumstances and conditions surrounding organisms plus social and cultural conditions","Only Black's Law Dictionary","Only Einstein"],ans:1},
+{q:"Which of the following statements correctly distinguishes renewable from non-renewable resources?",opts:["Renewable resources take millions of years to form; non-renewable can be regenerated","Renewable resources can be regenerated by biological activity; non-renewable resources take millions of years to form and cannot be regenerated","Both are equally finite","Both can be regenerated within a human lifetime"],ans:1},
+{q:"The socio-cultural environment is best described as man-made because:",opts:["It is composed of rocks and minerals","Economic, social, and political systems are created and shaped by human beings, not by nature alone","It includes rivers, forests, and wildlife","It consists of the atmosphere and hydrosphere"],ans:1}
+];
+
+/* ================================================================
+   WEEK 2 BANK — 50 Questions
+   Overview of the Environment & Environmental Management (II)
+================================================================ */
+const W2=[
+{q:"According to the Millennium Ecosystem Assessment (MEA, 2005), an ecosystem is:",opts:["A community of plants only","A dynamic complex of micro-organism, plant, animal and human communities and their non-living environment interacting as a functional unit","A system of water management","The physical landscape of a region"],ans:1},
+{q:"In an ecosystem, biotic and abiotic components are linked together through:",opts:["Government policies and laws","Nutrient cycles and energy flows","Cultural practices and social norms","Rainfall patterns and soil type alone"],ans:1},
+{q:"Which of the following is NOT an abiotic factor in an ecosystem?",opts:["Sunlight","Water","Temperature","Decomposers (saprotrophs)"],ans:3},
+{q:"Which of the following IS an abiotic factor in an ecosystem?",opts:["Grasshoppers and cows","Bacteria and fungi","Soil type, pH, and available nutrients","Trees and microorganisms"],ans:2},
+{q:"Sunlight is an abiotic factor primarily because it:",opts:["Is a living organism","Is necessary for photosynthesis and is not produced by living things","Is part of the biotic community","Is created by human activity"],ans:1},
+{q:"Oxygen as an abiotic factor is described as necessary for:",opts:["Photosynthesis only","Cellular respiration — the process used by organisms to obtain energy from food","Decomposition only","Nutrient cycling only"],ans:1},
+{q:"How does soil function as an abiotic factor?",opts:["Soil has no impact on what organisms can live in it","The type of soil, pH, water-holding capacity, and available nutrients determine what organisms can successfully live in or on the soil","Soil only affects plants, not animals","Soil is considered a biotic factor because it contains organisms"],ans:1},
+{q:"Producers or Autotrophs in an ecosystem are organisms that:",opts:["Eat other animals to obtain food","Make their own food through photosynthesis using sunlight, carbon dioxide, and water","Break down dead organic matter","Depend entirely on consumers for energy"],ans:1},
+{q:"During photosynthesis, plants use which three inputs to make food?",opts:["Oxygen, nitrogen, and soil","Sunlight, carbon dioxide, and water","Rainfall, temperature, and minerals","Soil, oxygen, and sunlight"],ans:1},
+{q:"Biotic factors in an ecosystem include:",opts:["Temperature, sunlight, and oxygen","Plants, animals, fungi, bacteria and other living things","Soil, water, and climate","Rocks, minerals, and landforms"],ans:1},
+{q:"Biotic factors are categorised into which three groups?",opts:["Primary, secondary, and tertiary consumers","Producers (autotrophs), Consumers (heterotrophs), and Decomposers (saprotrophs)","Biotic, abiotic, and transitional","Renewable, non-renewable, and recycled"],ans:1},
+{q:"Primary consumers (Herbivores) eat:",opts:["Both plants and animals","Only animals (meat)","Only plants — examples: grasshoppers, cows, deer, horses, rabbits","Dead organic matter"],ans:2},
+{q:"Secondary consumers (Carnivores) eat:",opts:["Only plants","Animals (meat) — examples: tiger, lion, cat, spiders, frogs","Both plants and animals","Dead and decaying matter"],ans:1},
+{q:"Tertiary consumers (Omnivores) eat:",opts:["Only plants","Only animals","Both plants and animals — examples: humans, bear, snakes, most primates","Dead and decaying organic matter only"],ans:2},
+{q:"Decomposers (Saprotrophs) in an ecosystem perform which two key functions?",opts:["Producing food through photosynthesis and consuming primary producers","Breaking down dead plants and animal remains to return nutrients to soil, and acting as cleaners in the environment","Regulating water cycles and managing aquatic ecosystems","Consuming secondary consumers and regulating population size"],ans:1},
+{q:"Examples of decomposers include:",opts:["Grasshoppers, cows, and deer","Lions, tigers, and snakes","Snails, slugs, earthworms, millipedes, mites, and bacteria","Eagles, hawks, and owls"],ans:2},
+{q:"A habitat in an ecosystem is defined as:",opts:["The food source of an organism","The physical area in which a living organism lives","The total number of organisms in a population","The water source of an entire ecosystem"],ans:1},
+{q:"Transition zones between two adjoining ecosystems are known as:",opts:["Biomes","Ecotones","Habitats","Trophic levels"],ans:1},
+{q:"Which of the following is true about ecotones?",opts:["No organisms can survive in ecotones","Ecotones are found only in aquatic systems","Some organisms may be restricted to an ecotone only, while organisms from adjoining ecosystems may also be present together","Ecotones are identical to habitats"],ans:2},
+{q:"Ecosystems are generally classified into which two main categories?",opts:["Biotic and Abiotic","Renewable and Non-renewable","Terrestrial (land-based) and Aquatic (water-based)","Urban and Rural"],ans:2},
+{q:"Forest ecosystems under Terrestrial ecosystems include which types?",opts:["Mangrove and Wetlands","Freshwater and Marine","Arctic/Alpine Forest (Tundra), Coniferous Forest (Taiga), and Deciduous Forest","Rivers, lakes, and ponds"],ans:2},
+{q:"The Tropical Rainforest ecosystem is characterized by:",opts:["Less than 25 cm of rainfall annually","200–250 cm of rainfall annually and 20–30 degrees Celsius temperature","Only dry and arid conditions","Erratic rainfall of 25–85 cm per year"],ans:1},
+{q:"The Grassland Ecosystem is characterised by:",opts:["Continuous and heavy rainfall throughout the year","Intermittent and erratic rainfall of 25–85 cm with grasses as dominant vegetation","Permanent ice cover and tundra vegetation","Tropical temperatures above 35 degrees Celsius"],ans:1},
+{q:"Desert ecosystems are characterized by:",opts:["Heavy rainfall and dense forest cover","About 18% of the total planet surface and less than 25 cm of rainfall annually","Saltwater environments and coral reefs","Tropical temperatures with high humidity"],ans:1},
+{q:"Agro-ecosystems are best described as:",opts:["Natural forest ecosystems in Africa","Natural systems modified by humans for agricultural production","Underground water systems used for irrigation","Coastal ecosystems with mangrove vegetation"],ans:1},
+{q:"Urban ecosystems are characterised by which abiotic composition?",opts:["Forest floor and soil nutrients","Coral reefs and saltwater","Concrete, buildings, roads, and artificial water systems","Desert sand and cacti"],ans:2},
+{q:"Aquatic ecosystems cover more than what fraction of the Earth?",opts:["One quarter (¼)","Half (½)","Three quarters (¾)","Two thirds (⅔)"],ans:2},
+{q:"Freshwater ecosystems include:",opts:["Marine and coral reefs","Rivers, lakes, and ponds","Mangroves and wetlands","Oceans and seas"],ans:1},
+{q:"Salt water ecosystems include:",opts:["Rivers, lakes, and ponds","Mangroves and wetlands","Marine ecosystems and coral reefs","Freshwater springs and underground aquifers"],ans:2},
+{q:"Estuarine ecosystems are formed by:",opts:["Only freshwater from rivers","A mixture of saltwater and freshwater — examples include mangroves and wetlands","Only saltwater from the ocean","Underground freshwater springs"],ans:1},
+{q:"In the energy pyramid, which level forms the base and has the most energy?",opts:["Tertiary consumers","Secondary consumers","Primary consumers","Producers"],ans:3},
+{q:"In a food chain, what happens when hawks (top consumers) die?",opts:["The food chain stops completely","Fungi break down the bodies, which turn into nutrients that, along with sun and water, cause grass to grow","Secondary consumers take over the role","The ecosystem collapses permanently"],ans:1},
+{q:"In the example food chain: sun/air/water/soil → grass → grasshoppers → mice → snakes → eagles → fungi → nutrients → grass. What role do the grasshoppers play?",opts:["Secondary consumers (carnivores)","Primary consumers (herbivores)","Decomposers","Producers"],ans:1},
+{q:"Ecosystem Services, as defined by the MEA (2005), refers to:",opts:["The financial value of natural resources only","The benefits derived from ecosystems to humanity","The management plans for national parks","The study of organisms in natural habitats"],ans:1},
+{q:"The MEA (2005) categorises ecosystem services into how many types?",opts:["Two","Three","Four","Five"],ans:2},
+{q:"Which of the following is a 'Provisioning Service' of ecosystems?",opts:["Climate regulation and flood prevention","Recreational and spiritual benefits","Food, timber, fibre, water, bio-energy, and medicinal resources","Soil formation and nutrient cycling"],ans:2},
+{q:"Which of the following is a 'Regulating Service' of ecosystems?",opts:["Food production and timber extraction","Climate regulation, flood prevention, waste treatment, erosion prevention, soil fertility, pollination, and biological pest control","Recreational activities and tourism","Nutrient cycling and photosynthesis"],ans:1},
+{q:"Which of the following is a 'Supporting Service' of ecosystems?",opts:["Tourism and recreational activities","Aesthetic and spiritual benefits","Soil formation, nutrient cycling, and photosynthesis","Climate regulation and flood prevention"],ans:2},
+{q:"Cultural services of ecosystems include:",opts:["Food production and water supply","Soil formation and photosynthesis","Recreational activities, eco-tourism, and aesthetic and spiritual benefits","Flood prevention and erosion control"],ans:2},
+{q:"The environment serves as an 'Asset' to mankind performing which key functions?",opts:["Has no economic value","Acts as a source function (raw materials), provides life-sustaining services, preserves resources for future generations, and acts as a sink function (processing waste)","Only provides aesthetic and cultural value","Is used solely for urban development"],ans:1},
+{q:"The 'Source Function' of the environment as an asset refers to its role as:",opts:["A place to dispose of waste","The ability to receive and process waste within its assimilative capacity","A source of raw materials for production — both renewable and non-renewable","A reservoir for storing water"],ans:2},
+{q:"Renewable examples of the environment's source function include:",opts:["Mineral deposits, oil and gas","Coal and natural gas","Timber, biodiversity, and arable land","Fossil fuels and rocks"],ans:2},
+{q:"Non-renewable examples of the environment's source function include:",opts:["Timber, biodiversity, and arable land","Solar energy and fresh water","Mineral deposits, oil, and natural gas","Food crops and biomass"],ans:2},
+{q:"Life-sustaining services provided by the environment include:",opts:["Agricultural production and forestry only","Climate regulation, underground water recharge, carbon sequestration, nutrient cycling, rainfall, and oxygen","Tourism and recreation only","Building materials and mineral extraction"],ans:1},
+{q:"The 'Sink Function' of the environment refers to its:",opts:["Ability to produce renewable energy sources","Inherent natural ability to receive and process waste within its assimilative capacity","Role as a source of mineral deposits","Function as a habitat for wildlife conservation only"],ans:1},
+{q:"The environment 'keeps resources not used now for future use.' This function is associated with which concept?",opts:["Sink function","Provisioning services","Intergenerational stewardship / resource conservation","Cultural services"],ans:2},
+{q:"Which statement correctly distinguishes Terrestrial from Aquatic ecosystems?",opts:["Terrestrial ecosystems are water-based; aquatic are land-based","Terrestrial ecosystems are land-based; aquatic ecosystems are water-based","Both terrestrial and aquatic ecosystems are land-based","There is no meaningful difference between the two"],ans:1},
+{q:"Which of the following correctly describes the role of decomposers in recycling?",opts:["They produce food through photosynthesis and supply energy to consumers","They break down dead organic matter and return nutrients to the soil, enabling new growth","They consume primary producers and regulate population","They regulate the climate and prevent flooding"],ans:1},
+{q:"A student argues that 'the environment only matters to scientists.' Based on the course, which response is correct?",opts:["The student is correct — only scientists need to understand the environment","The environment is an asset to all of mankind: it provides raw materials, sustains life, and processes waste — making it essential to everyone","Only farmers and fishermen depend on the environment","The environment only matters to developing nations"],ans:1},
+{q:"In the pyramid of energy, moving from producers upward through consumers, energy:",opts:["Increases at each level","Remains constant at each level","Decreases at each level — producers at base have the most","Is only found at the tertiary consumer level"],ans:2},
+{q:"Which statement best explains why ecosystem boundaries on Earth are often indistinct?",opts:["Ecosystems have fixed walls that separate them completely","The Earth is composed of many interacting ecosystems whose boundaries take the form of transition zones (ecotones) where organisms from adjoining ecosystems may coexist","Every ecosystem has a unique species and no overlap occurs","Only aquatic ecosystems have indistinct boundaries"],ans:1}
+];
+
+/* ================================================================
+   STATE
+================================================================ */
+const ATT={1:'bgec113_w1_att',2:'bgec113_w2_att'};
+let activeWeek=0,sName='',sID='',sProg='',sToken='';
+let curQ=0,answers=[],qTimes=[],qStart=0;
+let timerInt=null,timeLeft=0,violations=0,violLog=[];
+let inactTO=null,inactCI=null,inactSec=30;
+let midShown=false,shuffQ=[],strobeInt=null;
+let examStart=null,examEnd=null;
+
+function getAtt(w){try{return parseInt(localStorage.getItem(ATT[w])||'0');}catch(e){return 0;}}
+function incAtt(w){try{localStorage.setItem(ATT[w],(getAtt(w)+1).toString());}catch(e){}}
+
+/* PASSWORD */
+function verifyPass(){
+  const v=document.getElementById('passIn').value;
+  if(['Hang','HangOut@Admin2024','HangOut'].includes(v)){
+    document.getElementById('passGate').style.display='none';
+    refreshAtt();
+  }else{
+    document.getElementById('passErr').style.display='block';
+  }
+}
+document.getElementById('passIn').addEventListener('keydown',e=>{if(e.key==='Enter')verifyPass();});
+
+function refreshAtt(){
+  [1,2].forEach(w=>{
+    const a=getAtt(w),el=document.getElementById('att'+w+'disp');
+    if(el)el.textContent='Attempts used: '+a+'/3 · '+(3-a)+' remaining';
+  });
+}
+
+/* NAVIGATION */
+function goHub(){showScreen('sHub');refreshAtt();}
+function selectExam(week){
+  if(getAtt(week)>=3){
+    document.getElementById('lockedMsg').textContent='You have used all 3 attempts for the Week '+week+' examination. No further access is permitted on this device.';
+    showScreen('sLocked');return;
+  }
+  activeWeek=week;
+  document.getElementById('regIcon').textContent=week===1?'🌿':'🌍';
+  document.getElementById('regTitle').textContent='Week '+week+' Examination';
+  document.getElementById('regSub').textContent='50 Questions · '+(week===1?'Overview of the Environment & EM (I)':'Overview of the Environment & EM (II)');
+  const a=getAtt(week);
+  document.getElementById('attWarn').textContent=a>0?'⚠️ Attempts used: '+a+'/3 — '+(3-a)+' remaining':'';
+  document.getElementById('tokenReveal').style.display='none';
+  document.getElementById('fName').value='';
+  document.getElementById('fID').value='';
+  document.getElementById('fProg').value='';
+  sToken='';
+  showScreen('sReg');
+}
+
+/* TOKEN */
+function cyrb53(str,seed=0){
+  let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 4294967296*(2097151&h2)+(h1>>>0);
+}
+function genToken(){
+  const n=document.getElementById('fName').value.trim();
+  const id=document.getElementById('fID').value.trim();
+  const p=document.getElementById('fProg').value;
+  if(n.length>2&&id.length>2&&p){
+    const base=n.toUpperCase().replace(/\s/g,'')+id.replace(/\//g,'')+p.substring(0,3).toUpperCase()+'W'+activeWeek;
+    const hash=cyrb53(base+navigator.userAgent+window.screen.width+window.screen.height);
+    sToken='HP-W'+activeWeek+'-'+Math.abs(hash).toString(36).toUpperCase().substring(0,4)+'-'+btoa(n.substring(0,3)).replace(/=/g,'').toUpperCase().substring(0,3);
+    document.getElementById('tokenVal').textContent=sToken;
+    const cb=document.getElementById('copyBtn');cb.textContent='📋 Copy';cb.className='copy-btn';
+    document.getElementById('tokenReveal').style.display='block';
+  }else{
+    document.getElementById('tokenReveal').style.display='none';sToken='';
+  }
+}
+function copyToken(){
+  const tv=document.getElementById('tokenVal').textContent;
+  if(!tv||tv==='—')return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(tv).then(showCopied).catch(()=>fallbackCopy(tv));
+  }else{fallbackCopy(tv);}
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0;';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');showCopied();}catch(e){alert('Token: '+text+'\n\nPlease copy manually.');}
+  document.body.removeChild(ta);
+}
+function showCopied(){
+  const btn=document.getElementById('copyBtn');
+  btn.textContent='✅ Copied!';btn.className='copy-btn copied';
+  setTimeout(()=>{btn.textContent='📋 Copy';btn.className='copy-btn';},2500);
+}
+
+/* LAUNCH */
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffOpts(q){const correct=q.opts[q.ans];const newOpts=shuffle([...q.opts]);return{q:q.q,opts:newOpts,ans:newOpts.indexOf(correct)};}
+
+function launchExam(){
+  const n=document.getElementById('fName').value.trim();
+  const id=document.getElementById('fID').value.trim();
+  const p=document.getElementById('fProg').value;
+  if(!n||!id||!p){alert('Please complete all fields.');return;}
+  if(!sToken){alert('Please fill in all details to generate your token.');return;}
+  sName=n;sID=id;sProg=p;
+  document.getElementById('wmText').textContent=n+' · '+id+' · HangOut Publications';
+  incAtt(activeWeek);
+  const bank=activeWeek===1?W1:W2;
+  shuffQ=shuffle(bank).map(shuffOpts);
+  answers=new Array(50).fill(-1);qTimes=new Array(50).fill(0);
+  curQ=0;violations=0;violLog=[];timeLeft=3000;examStart=new Date();midShown=false;
+  document.getElementById('sBadge').textContent='👤 '+n+'  🆔 '+id+'  📚 '+p+'  🔑 '+sToken;
+  document.getElementById('examLbl').textContent='Week '+activeWeek;
+  showScreen('sExam');renderQ();startTimer();setupSecurity();resetInact();
+}
+
+/* RENDER Q */
+function renderQ(){
+  const qd=shuffQ[curQ];
+  document.getElementById('qNumEl').textContent='QUESTION '+(curQ+1)+' OF 50';
+  document.getElementById('qProg').textContent=(curQ+1)+'/50';
+  document.getElementById('qTextEl').textContent=qd.q;
+  document.getElementById('progFill').style.width=((curQ+1)/50*100)+'%';
+  const area=document.getElementById('optsEl');area.innerHTML='';
+  ['A','B','C','D'].forEach((ltr,i)=>{
+    const div=document.createElement('div');
+    div.className='opt-item'+(answers[curQ]===i?' selected':'');
+    div.onclick=()=>pickAns(i);
+    div.innerHTML='<div class="opt-letter">'+ltr+'</div><span>'+qd.opts[i]+'</span>';
+    area.appendChild(div);
+  });
+  document.getElementById('nxtBtn').textContent=curQ===49?'Submit Exam ✓':'Next ➜';
+  document.getElementById('navWarn').textContent='';
+  document.getElementById('navWarn').className='warn-text';
+  qStart=Date.now();
+  if(curQ===25&&!midShown){midShown=true;setTimeout(()=>document.getElementById('midPopup').classList.add('show'),600);}
+}
+function pickAns(i){
+  answers[curQ]=i;
+  document.querySelectorAll('.opt-item').forEach((el,idx)=>el.classList.toggle('selected',idx===i));
+}
+function nextQ(){
+  if(answers[curQ]===-1){
+    document.getElementById('navWarn').textContent='⚠️ Please select an answer before proceeding.';
+    document.getElementById('navWarn').className='warn-text err';return;
+  }
+  const elapsed=(Date.now()-qStart)/1000;qTimes[curQ]=elapsed;
+  if(elapsed<8)violLog.push({q:curQ+1,issue:'Fast answer (<8s)',time:new Date().toLocaleTimeString()});
+  if(curQ<49){curQ++;renderQ();}else{submitExam();}
+}
+function closeMid(){document.getElementById('midPopup').classList.remove('show');}
+
+/* TIMER */
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const m=Math.floor(timeLeft/60),s=timeLeft%60;
+    const el=document.getElementById('timerEl');
+    el.textContent=m+':'+(s<10?'0':'')+s;
+    if(timeLeft<=300)el.classList.add('danger');
+    if(timeLeft<=0){clearInterval(timerInt);submitExam();}
+  },1000);
+}
+
+/* SECURITY */
+function setupSecurity(){
+  document.addEventListener('visibilitychange',onVis);
+  window.addEventListener('blur',onBlur);
+  document.addEventListener('keydown',onKey);
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('copy',e=>e.preventDefault());
+  document.addEventListener('paste',e=>e.preventDefault());
+  document.addEventListener('cut',e=>e.preventDefault());
+  document.addEventListener('selectstart',e=>{if(isExamActive())e.preventDefault();});
+  document.addEventListener('dragstart',e=>e.preventDefault());
+}
+function tearSecurity(){
+  document.removeEventListener('visibilitychange',onVis);
+  window.removeEventListener('blur',onBlur);
+  document.removeEventListener('keydown',onKey);
+}
+function onVis(){if(document.hidden&&isExamActive())trigViol();}
+function onBlur(){if(isExamActive())trigViol();}
+function onKey(e){
+  if(['F12','F11','F10','F9','F8','F7','F6','F5','F4','F3','F2','F1'].includes(e.key))e.preventDefault();
+  if((e.ctrlKey||e.metaKey)&&'usicap'.includes(e.key.toLowerCase()))e.preventDefault();
+}
+function isExamActive(){return document.getElementById('sExam').classList.contains('active');}
+function trigViol(){
+  violations++;
+  const ve=document.getElementById('violEl');
+  ve.textContent=violations+'/3';
+  if(violations>=3)ve.classList.add('danger');
+  violLog.push({q:curQ+1,issue:'Tab/window switch',time:new Date().toLocaleTimeString()});
+  startStrobe();playSiren();
+  const vb=document.getElementById('violBanner');
+  vb.style.display='block';
+  vb.textContent='⚠️ VIOLATION '+violations+'/3 — RETURN TO EXAM IMMEDIATELY'+(violations>=3?' — AUTO-SUBMITTING!':'');
+  if(violations>=3){setTimeout(()=>{stopStrobe();vb.style.display='none';submitExam();},3000);}
+  else{setTimeout(()=>{stopStrobe();vb.style.display='none';},5000);}
+}
+function startStrobe(){
+  stopStrobe();let t=false;
+  const el=document.getElementById('strobeOverlay');
+  el.style.display='block';el.style.pointerEvents='auto';
+  strobeInt=setInterval(()=>{t=!t;el.style.background=t?'rgba(255,0,0,0.88)':'rgba(0,0,0,0.92)';},100);
+}
+function stopStrobe(){
+  if(strobeInt){clearInterval(strobeInt);strobeInt=null;}
+  const el=document.getElementById('strobeOverlay');el.style.display='none';el.style.pointerEvents='none';
+}
+function playSiren(){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<6;i++){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.frequency.setValueAtTime(400+i*100,ac.currentTime+i*.35);
+      o.frequency.linearRampToValueAtTime(800+i*60,ac.currentTime+i*.35+.17);
+      o.frequency.linearRampToValueAtTime(400+i*100,ac.currentTime+i*.35+.34);
+      g.gain.setValueAtTime(.7,ac.currentTime+i*.35);g.gain.setValueAtTime(0,ac.currentTime+i*.35+.34);
+      o.start(ac.currentTime+i*.35);o.stop(ac.currentTime+i*.35+.35);
+    }
+  }catch(e){}
+}
+
+/* INACTIVITY */
+function resetInact(){
+  clearTimeout(inactTO);clearInterval(inactCI);
+  document.getElementById('inactOverlay').classList.remove('show');
+  inactTO=setTimeout(startInactWarn,60000);
+}
+['mousemove','keydown','click','touchstart','scroll'].forEach(ev=>{
+  document.addEventListener(ev,()=>{if(isExamActive())resetInact();});
+});
+function startInactWarn(){
+  inactSec=30;document.getElementById('inactNum').textContent=inactSec;
+  document.getElementById('inactOverlay').classList.add('show');
+  inactCI=setInterval(()=>{
+    inactSec--;document.getElementById('inactNum').textContent=inactSec;
+    if(inactSec<=0){clearInterval(inactCI);document.getElementById('inactOverlay').classList.remove('show');submitExam();}
+  },1000);
+}
+
+/* SUBMIT */
+function submitExam(){
+  clearInterval(timerInt);clearTimeout(inactTO);clearInterval(inactCI);
+  stopStrobe();tearSecurity();examEnd=new Date();
+  let correct=0;const bd=[];
+  shuffQ.forEach((qd,i)=>{
+    const ok=answers[i]===qd.ans;if(ok)correct++;
+    bd.push({n:i+1,q:qd.q,yours:answers[i]>=0?qd.opts[answers[i]]:'Not answered',correct:qd.opts[qd.ans],ok,t:qTimes[i],flag:qTimes[i]>0&&qTimes[i]<8});
+  });
+  const pct=(correct/50)*100;
+  let grade,gc;
+  if(pct>=80){grade='A';gc='gA';}else if(pct>=70){grade='B';gc='gB';}else if(pct>=60){grade='C';gc='gC';}else if(pct>=50){grade='D';gc='gD';}else{grade='F';gc='gF';}
+  const tUsed=examEnd&&examStart?Math.round((examEnd-examStart)/60000)+'min':'—';
+  const motiv={
+    A:'🌳 Outstanding! Like the Odum tree of Ghana — a symbol of strength — you stand tall with knowledge. The Akan say <strong>"Onipa a onim nyansa no, onim ade"</strong> — the person with wisdom truly knows things. To sustain your excellence: mentor classmates, explore Ghanaian environmental case studies (Obuasi mining, Volta Lake, Mole National Park), and always read beyond the slides. You are the adinkra <em>Dwennimmen</em> — strong, yet humble. 🦅',
+    B:'🌿 Excellent work! You have a solid grasp of Environmental Management. The Ewe say <strong>"Dzidzi me ɖe ŋutɔ nye o"</strong> — joy does not come by itself. To move from B to A: revisit key definitions carefully, build concept maps linking components to ecosystem types, and practice explaining topics aloud to a friend. You are very close to the summit — one more push! 💪',
+    C:'📚 You passed! But the Earth calls you to do more. The Akan say <strong>"Sankofa"</strong> — go back and retrieve what you missed. Improvement plan: Re-read your Week '+activeWeek+' slides from the beginning. Create flashcards for every definition and classification. Form a study group at UPSA. You have the potential — now unlock it! 🌱',
+    D:'🔄 You crossed the minimum, but the environment demands better stewardship. The Dagbani say <strong>"A daa sheli a nyeli"</strong> — what you sow is what you reap. Spend 2 dedicated hours each day reviewing BGEC113. Ask your lecturer questions and form a study circle. HangOut Publications believes in your comeback! 🌅',
+    F:'🙏 Don\'t be discouraged. The Ga say <strong>"Gbɔmɔ kɛ kɛ wɔ kɛɛ"</strong> — little by little, one walks far. Start completely fresh from slide 1 of Week '+activeWeek+'. Read every definition three times. Understand — don\'t just memorise. Visit your lecturer during office hours and use HangOut Publications practice tools. The Earth is patient with those who learn. 💚'
+  };
+  document.getElementById('resultLbl').textContent='BGEC113 · Week '+activeWeek+' Results';
+  const oc={A:['#e8f5e9','#2e7d32'],B:['#e3f2fd','#1565c0'],C:['#fff8e1','#f57f17'],D:['#fff3e0','#e65100'],F:['#fce4ec','#c62828']};
+  const [bg,col]=(oc[grade]||oc.F);
+  const orb=document.getElementById('scoreOrb');
+  orb.style.background=bg;orb.style.border='4px solid '+col;
+  document.getElementById('scoreNum').style.color=col;
+  document.getElementById('scoreNum').textContent=correct+'/50';
+  const gp=document.getElementById('gradePill');gp.textContent='Grade: '+grade;gp.className='grade-pill '+gc;
+  document.getElementById('pctEl').textContent=pct.toFixed(1)+'% — '+correct+' correct out of 50';
+  document.getElementById('resultGrid').innerHTML=
+    '<div class="rg-item"><div class="rg-label">Student Name</div><div class="rg-val">'+sName+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Student ID</div><div class="rg-val">'+sID+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Programme</div><div class="rg-val">'+sProg+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Exam Week</div><div class="rg-val">Week '+activeWeek+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Score</div><div class="rg-val">'+correct+'/50 ('+pct.toFixed(1)+'%)</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Time Used</div><div class="rg-val">'+tUsed+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Violations</div><div class="rg-val">'+violations+'</div></div>'+
+    '<div class="rg-item"><div class="rg-label">Token</div><div class="rg-val" style="font-size:.8rem;">'+sToken+'</div></div>';
+  document.getElementById('motivBox').innerHTML='<p>'+(motiv[grade]||motiv.F)+'</p><div class="credit">🌍 HangOut Publications · UPSA · BGEC113 2025/2026</div>';
+  const bdArea=document.getElementById('bdArea');bdArea.innerHTML='';
+  bd.forEach(b=>{
+    const div=document.createElement('div');div.className='bd-item '+(b.ok?'ok':'bad');
+    div.innerHTML='<div class="bd-q">Q'+b.n+'. '+b.q+'</div><div class="bd-ans">Your: <strong>'+b.yours+'</strong>'+(b.ok?'':' &nbsp;|&nbsp; Correct: <strong>'+b.correct+'</strong>')+' &nbsp;'+(b.ok?'✅':'❌')+'&nbsp; ⏱'+(b.t?b.t.toFixed(1)+'s':'—')+(b.flag?' ⚡':'')+'</div>';
+    bdArea.appendChild(div);
+  });
+  window._res={name:sName,id:sID,prog:sProg,week:activeWeek,score:correct,pct,grade,tUsed,violations,violLog,token:sToken,bd};
+  showScreen('sResult');
+}
+
+function doEmail(){
+  const r=window._res;if(!r)return;
+  const wrong=r.bd.filter(b=>!b.ok);
+  const wl=wrong.map(b=>'Q'+b.n+': '+b.q+'\n  Your: '+b.yours+'\n  Correct: '+b.correct).join('\n\n');
+  const vl=r.violLog.map(v=>'Q'+v.q+': '+v.issue+' at '+v.time).join('\n')||'None';
+  const body='BGEC113 Environmental Management — Week '+r.week+' Exam Result\n'+'='.repeat(52)+'\n\nStudent Name: '+r.name+'\nStudent ID:   '+r.id+'\nProgramme:   '+r.prog+'\nToken:        '+r.token+'\n\nScore:       '+r.score+'/50 ('+r.pct.toFixed(1)+'%)\nGrade:       '+r.grade+'\nTime Used:   '+r.tUsed+'\nViolations:  '+r.violations+'\n\n'+'-'.repeat(40)+'\nWRONG QUESTIONS ('+wrong.length+' of 50):\n'+'-'.repeat(40)+'\n'+(wl||'None — Perfect Score! 🎉')+'\n\n'+'-'.repeat(40)+'\nVIOLATION LOG:\n'+'-'.repeat(40)+'\n'+vl+'\n\n'+'='.repeat(52)+'\nHangOut Publications ExamHub · UPSA · BGEC113 2025/2026';
+  const sub='BGEC113 Week '+r.week+' Result: '+r.name+' | '+r.id+' | Grade '+r.grade+' ('+r.pct.toFixed(1)+'%)';
+  window.open('mailto:cudjoemensah5@gmail.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body));
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* PARTICLES */
+(function(){
+  const bg=document.getElementById('earthBg');
+  const cols=['rgba(122,182,72,0.4)','rgba(0,150,136,0.3)','rgba(90,143,60,0.5)','rgba(240,192,64,0.2)','rgba(74,158,255,0.2)'];
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');p.className='particle';
+    const sz=Math.random()*6+2;
+    p.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+(Math.random()*100+100)+'%;background:'+cols[i%cols.length]+';animation-duration:'+(Math.random()*20+14)+'s;animation-delay:'+(Math.random()*14)+'s;';
+    bg.appendChild(p);
+  }
+})();
+
+refreshAtt();
+</script>
+</body>
+</html>
